@@ -200,8 +200,10 @@ branch = "main"
 **Rules used in this rebuild**
 """)
     rr = [{"System": s, "League": lg, "Rule": f"{'Match xG' if pb.MARKETS[s][0] == 'match_xg' else 'FH xG'} {op} {thr:.2f}",
-           "Odds": f"{pb.MARKETS[s][4]:.2f}–{pb.MARKETS[s][5]:.2f}"} for s, d in pb.RULES.items() for lg, (op, thr) in d.items()]
+           "Odds": f"{pb.MARKETS[s][4]:.2f}–{pb.MARKETS[s][5]:.2f}",
+           "Status": f"⏸ Paused from {pb.PAUSED[(s, lg)]}" if (s, lg) in getattr(pb, "PAUSED", {}) else "Live"}
+          for s, d in pb.RULES.items() for lg, (op, thr) in d.items()]
     rr += [{"System": "Back the Draw", "League": lg, "Rule": "Season supremacy 0.25–0.55 · prior-season 0-0 < 6%",
-            "Odds": "≥ 3.60"} for lg in pb.BTD_LEAGUES]
+            "Odds": "≥ 3.60", "Status": "Test"} for lg in pb.BTD_LEAGUES]
     st.dataframe(pd.DataFrame(rr).style.map(ui.system_style, subset=["System"]), use_container_width=True,
                  hide_index=True, height=360)
