@@ -105,6 +105,17 @@ def load_fixture_file(filepath: str) -> pd.DataFrame:
     return df
 
 
+# ── Paused leagues (Daily Selector skips these) ───────────────────────────────
+# (system_key, league). Keep in step with PAUSED in systems/portfolio_builder.py.
+# To restart a league, delete its line here and there.
+PAUSED = {
+    ("Lay_U15",  "Scottish Premiership"),      # paused 31 Dec 2026
+    ("Back_O25", "Spanish Primera Division"),  # paused 31 Dec 2026
+    ("Back_O25", "Dutch Eredivisie"),          # paused 31 Dec 2026
+    ("Lay_O35",  "French Ligue 1"),            # paused 31 Dec 2026
+}
+
+
 class BaseSystem:
     system_key:   str   = ''
     system_label: str   = ''
@@ -145,6 +156,8 @@ class BaseSystem:
         for _, row in fixtures.iterrows():
             league = str(row.get('league', '') or '')
             if league not in self.leagues:
+                continue
+            if (self.system_key, league) in PAUSED:
                 continue
             xg   = row.get(self.xg_col, np.nan)
             odds = row.get(self.odds_col, np.nan)

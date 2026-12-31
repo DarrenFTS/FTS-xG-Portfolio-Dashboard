@@ -74,6 +74,16 @@ BTD_00_MAX = 6.0
 BTD_SUP = (0.25, 0.55)
 BTD_MIN_ODDS = 3.60
 
+# Paused leagues: (system, league) -> pause date (YYYY-MM-DD).
+# Bets before the pause date stay in the history; qualifying games on/after it are not taken.
+# Keep in step with PAUSED in systems/all_systems.py (Daily Selector). To restart a league, delete its line.
+PAUSED = {
+    ("Lay U1.5", "Scottish Premiership"): "2026-12-31",      # fails ROI + drawdown rules; no odds range holds out-of-sample
+    ("Back O2.5", "Spanish Primera Division"): "2026-12-31",  # ROI 8.1%, 2 negative seasons; no odds range holds out-of-sample
+    ("Back O2.5", "Dutch Eredivisie"): "2026-12-31",          # ROI 5.1%; no odds range reaches 10% in-sample
+    ("Lay O3.5", "French Ligue 1"): "2026-12-31",             # ROI 7.0%; no odds range reaches 10% in-sample
+}
+
 LIVE_SYSTEMS = list(RULES.keys())
 ALL_SYSTEMS = LIVE_SYSTEMS + ["Back the Draw"]
 BET_TYPE = {**{s: m[3] for s, m in MARKETS.items()}, "Back the Draw": "BACK"}
@@ -195,6 +205,9 @@ def build_bets(df: pd.DataFrame) -> list[dict]:
         for r in sub.itertuples(index=False):
             op, thr = rules[r.league]
             xg = getattr(r, xg_f)
+            paused_from = PAUSED.get((system, r.league))
+            if paused_from and r.date.strftime("%Y-%m-%d") >= paused_from:
+                continue
             if _passes(op, thr, xg):
                 out.append(rec(r, system, key, xg, getattr(r, o_f), getattr(r, pl_f)))
 
